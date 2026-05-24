@@ -2,88 +2,94 @@ const express = require('express')
 const router = express.Router()
 
 const peliculaModel = require('../models/peliculaModel')
+const { verificarToken } = require('../middleware/authMiddleware')
 
-//Metodo Get de HTTp
-router.get('/peliculas', async (req, res) => {
+//Metodo Get de HTTP
+router.get('/peliculas', (req, res) => {
 
-    try {
-        const peliculas = await peliculaModel.obtenerPelicula()
+    peliculaModel.obtenerPelicula((error, peliculas) => {
+        if(error) {
+            return res. status(500).json( {error: 'Error consultando las peliculas'})
+        }
+
         res.json(peliculas)
+    })
 
-    }
-    catch(error) {
-        res. status(500).send( {error: 'Error consultando las peliculas'})
-    }
+    
+
     
 })
 
 //Método POST 
-router.post('/peliculas', async (req, res) => {
+router.post('/peliculas', verificarToken,  (req, res) => {
 
-    try {
-        const pelicula = req.body
-        const resultado = await peliculaModel.crearPelicula(pelicula)
+    const pelicula = req.body
 
-            res.json({
-            mensaje: 'Película creada',
-            idInsertado: resultado.insertId
-        })
-    }   catch(error) {
+    peliculaModel.crearPelicula(pelicula, (error, resultado) => {
+        if(error) {
+            res.status(500).send({ error: 'Error creando película'})
+    }
 
-            res.status(500).json({
-            error: 'Error creando película'
-        })
+    else {
+        pelicula.id = resultado.insertId
+
+        res.status(201).json(pelicula)
 
     }
-    
+
+    })
+ 
 
 })
 
 //Método PUT 
-router.put('/peliculas/:id', async (req, res) => {
-     try {
+router.put('/peliculas/:id', verificarToken, (req, res) => {
 
         const id = req.params.id
         const pelicula = req.body
 
-        const resultado = await peliculaModel.actualizarPelicula(id, pelicula)
+        peliculaModel.actualizarPelicula(
+            id, 
+            pelicula,
+            (error, resultado) => {
 
-        if(resultado.affectedRows === 0) {
-            return res.status(404).send('Película no encontrada')
+                if(error) {
+                    return res.status(500).json({ error: 'Error actualizando película'
+
+                    })
+                }
+
+                if(resultado.affectedRows === 0) {
+                    return res.status(404).json({ error: 'Película no encontrada'})
         }
+            res.send('Película actualizada')
 
-        res.send('Película actualizada')
-
-    } catch(error) {
-
-        res.status(500).send('Error actualizando película')
-
-    }
-
-
+    })             
 
 })
 
 //Método DELETE 
-router.delete('/peliculas/:id', async (req, res) => {
+router.delete('/peliculas/:id', verificarToken,  (req, res) => {
 
-    try {
+    const id = req.params.id
 
-        const id = req.params.id
+    peliculaModel.eliminarPelicula(
+        id,
+        (error, resultado) => {
+            
+            if(error) {
+                return res.status(500).json({ error: 'Error eliminando película'
 
-        const resultado = await peliculaModel.eliminarPelicula(id)
+                })
+            }
 
-        if(resultado.affectedRows === 0) {
-            return res.status(404).send('Película no encontrada')
-        }
+            if(resultado.affectedRows === 0) {
+                return res.status(404).json({ error: 'Pelicula no encontrada'})
+            }
 
-        res.send('Película eliminada')
-
-    } catch(error) {
-
-        res.status(500).send('Error eliminando película')
-
-    }
+            res.send('Pelicula eliminada')
+            
+        })       
 
 })
 

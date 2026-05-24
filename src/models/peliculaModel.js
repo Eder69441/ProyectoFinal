@@ -1,37 +1,48 @@
 const db = require('../db')
 
 // Obtener los pelicula.
-const obtenerPelicula = async() => {
+const obtenerPelicula = (callback) => {
     const sql = 'SELECT * FROM peliculas'
 
-    const [rows] = await db.query(sql)
+    db.query(sql, callback)
 
-    return rows
 }
 
 //Crear pelicula
-const crearPelicula = async (pelicula) => {
+const crearPelicula =  (pelicula, callback) => {
     const sql = 'INSERT INTO peliculas(titulo, director, anio, genero) VALUES (?, ?, ?, ?)'
 
-    const [resultado] = await db.query(sql, [pelicula.titulo, pelicula.director, pelicula.anio, pelicula.genero])
-
-    return resultado
+    db.query(sql, 
+        [   pelicula.titulo,
+            pelicula.director, 
+            pelicula.anio, 
+            pelicula.genero],
+            callback
+        )
 }
 
 //Actualizar pelicula
-const actualizarPelicula = async  (id, pelicula) => {
+const actualizarPelicula = async  (id, pelicula, callback) => {
     const sql = 'UPDATE peliculas SET titulo = ?, director = ?, anio = ?, genero = ? WHERE id = ?'
 
-    const [resultado] = await db.query(sql, [pelicula.titulo, pelicula.director, pelicula.anio, pelicula.genero, id])
+    db.query(sql,
+        [
+            pelicula.titulo, 
+            pelicula.director,
+            pelicula.anio, 
+            pelicula.genero, 
+            id],
+        callback
+    )
 
-    return resultado
+
 }
 
 //Eliminar pelicula
 const eliminarPelicula = async (id) => {
     const sql = 'DELETE FROM peliculas WHERE id = ?'
 
-    const [resultado] = await db.query(sql, [id])
+    db.query(sql, [id], callback)
 
     return resultado
 }
